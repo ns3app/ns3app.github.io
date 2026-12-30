@@ -259,6 +259,7 @@ body, .topbar, .feature-strip, .download-band, .download-card {
 :root[data-theme="dark"] .footer a,
 :root[data-theme="dark"] .brand,
 :root[data-theme="dark"] .text-link { color: var(--ink); }
+:root[data-theme="dark"] .topbar nav a[aria-current="location"] { color: #d9f45b; }
 :root[data-theme="dark"] .nav-github { background: rgba(255, 255, 255, .045); }
 :root[data-theme="dark"] .nav-github:hover { background: rgba(255, 255, 255, .11); }
 :root[data-theme="dark"] .eyebrow,

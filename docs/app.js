@@ -55,6 +55,8 @@ function addMotion() {
     ['.features .feature', 'reveal-up'],
     ['.download-inner > div:first-child', 'reveal-left'],
     ['.download-card', 'reveal-right'],
+    ['.faq-intro', 'reveal-left'],
+    ['.faq-list details', 'reveal-up'],
     ['.footer > *', 'reveal-up'],
   ];
 
@@ -108,6 +110,24 @@ function addMotion() {
       phone.style.setProperty('--pointer-y', '0px');
     });
   }
+}
+
+function setupSectionNav() {
+  const sections = ['features', 'faq', 'about']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  const links = new Map([...document.querySelectorAll('.topbar nav a[href^="#"]')]
+    .map((link) => [link.hash.slice(1), link]));
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    const visible = entries.filter((entry) => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    links.forEach((link) => link.removeAttribute('aria-current'));
+    links.get(visible.target.id)?.setAttribute('aria-current', 'location');
+  }, { rootMargin: '-20% 0px -62% 0px', threshold: [0, .2, .5, .8] });
+  sections.forEach((section) => observer.observe(section));
 }
 
 function formatDate(value) {
@@ -168,4 +188,5 @@ async function loadRelease() {
 
 setupTheme();
 addMotion();
+setupSectionNav();
 loadRelease();
