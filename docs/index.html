@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f3ed" />
+    <meta name="description" content="Get ns3 for Android. Your music, your library, your way." />
+    <title>ns3 — music, in your hands</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('ns3-theme');
+        document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+          ? savedTheme
+          : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (_) {}
+    </script>
+    <link id="theme-favicon" rel="icon" type="image/png" href="assets/ns3-logo-light.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar wrap">
+      <a class="brand" href="#top" aria-label="ns3 home">
+        <img class="brand-logo" src="assets/ns3-logo-light.png" data-light="assets/ns3-logo-light.png" data-dark="assets/ns3-logo-dark.png" alt="ns3" width="88" height="42" />
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a class="nav-github" href="https://github.com/ns3app/ns3" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.7 8.7 0 1 0 20.5 15.2Z"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot"></span> A little more room for music</p>
+          <h1>Your music.<br /><em>Your way.</em></h1>
+          <p class="intro">Meet ns3: a thoughtful music player for Android, made for the tracks you love and the library you call yours.</p>
+          <div class="hero-actions">
+            <a class="download-button" id="download-button" href="https://github.com/ns3app/ns3/releases" aria-describedby="release-status">
+              <span class="download-icon" aria-hidden="true">↓</span>
+              <span><strong id="download-label">Get ns3 for Android</strong><small id="download-detail">Checking latest release…</small></span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="text-link" href="https://github.com/ns3app/ns3/releases" target="_blank" rel="noreferrer">All releases <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="release-status" id="release-status" aria-live="polite">Fetching the latest APK from GitHub Releases.</p>
+          <div class="hero-meta"><span><b>Android</b> · ARM64</span><span class="meta-divider"></span><span>Free &amp; open source</span></div>
+        </div>
+
+        <div class="hero-art" aria-label="Illustration of the ns3 music player">
+          <div class="sunburst" aria-hidden="true"></div>
+          <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="note note-one" aria-hidden="true">♪</div><div class="note note-two" aria-hidden="true">♫</div>
+          <div class="phone phone-preview">
+            <img src="assets/now-playing-preview.jpg" alt="ns3 Now Playing screen with album artwork, playback progress and controls" />
+          </div>
+          <div class="art-sticker sticker-top"><span>LISTEN<br />YOUR WAY</span><i>✳</i></div>
+          <div class="art-sticker sticker-bottom"><span>MADE FOR<br />YOUR LIBRARY</span><b>↗</b></div>
+        </div>
+      </section>
+
+      <section class="feature-strip" id="features">
+        <div class="wrap feature-inner">
+          <div class="section-heading"><p class="eyebrow">The good stuff</p><h2>Keep the feeling.<br /><em>Keep the control.</em></h2></div>
+          <div class="features">
+            <article class="feature feature-library"><div class="feature-icon">▤</div><h3>Your library, together</h3><p>Browse albums, artists and playlists, and keep your favourites close in one calm, personal space.</p><span class="feature-index">01 / 03</span></article>
+            <article class="feature feature-offline"><div class="feature-icon">↓</div><h3>Take it offline</h3><p>Save tracks for the places your connection can’t follow. Your downloads stay ready to play.</p><span class="feature-index">02 / 03</span></article>
+            <article class="feature feature-expressive"><div class="feature-icon">✳</div><h3>Make it feel like yours</h3><p>A Material 3 Expressive interface, flexible extensions and thoughtful details throughout.</p><span class="feature-index">03 / 03</span></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="download-band" id="about">
+        <div class="wrap download-inner">
+          <div><p class="eyebrow">A fresh start for your listening</p><h2>Ready when<br /><em>you are.</em></h2><p class="download-copy">Get the newest ns3 Android release and bring your music along.</p></div>
+          <div class="download-card">
+            <div class="download-card-top"><img class="brand-logo" src="assets/ns3-logo-light.png" data-light="assets/ns3-logo-light.png" data-dark="assets/ns3-logo-dark.png" alt="ns3" width="88" height="42" /><div><b>ns3 for Android</b><span id="version-label">Latest stable release</span></div><span class="stable-tag">STABLE</span></div>
+            <div class="download-card-info"><span>Package</span><b>com.music.ns3</b><span>Platform</span><b>Android · ARM64</b><span>Release</span><b id="release-date">Checking GitHub…</b></div>
+            <a class="card-download" id="card-download" href="https://github.com/ns3app/ns3/releases" target="_blank" rel="noreferrer"><span id="card-download-label">View releases</span><span aria-hidden="true">↗</span></a>
+            <p class="download-note">Downloads are hosted on GitHub Releases.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap"><a class="brand footer-brand" href="#top" aria-label="ns3 home"><img class="brand-logo" src="assets/ns3-logo-light.png" data-light="assets/ns3-logo-light.png" data-dark="assets/ns3-logo-dark.png" alt="ns3" width="68" height="32" /></a><span>Made with care by Issan Naik.</span><a href="https://github.com/ns3app/ns3" target="_blank" rel="noreferrer">Open source on GitHub ↗</a></footer>
+  </body>
+</html>
