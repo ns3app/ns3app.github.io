@@ -1,192 +1,275 @@
-const RELEASES_URL = 'https://github.com/ns3app/ns3/releases';
-const API_URL = 'https://api.github.com/repos/ns3app/ns3/releases/latest';
+(function () {
+  const root = document.documentElement;
+  const themeButton = document.getElementById("theme");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeModes = ["auto", "light", "dark"];
+  const themeIcons = { auto: "brightness_auto", light: "light_mode", dark: "dark_mode" };
 
-const primaryButton = document.querySelector('#download-button');
-const cardButton = document.querySelector('#card-download');
-const status = document.querySelector('#release-status');
-const themeToggle = document.querySelector('#theme-toggle');
-
-function readSavedTheme() {
-  try {
-    const theme = localStorage.getItem('ns3-theme');
-    return theme === 'dark' || theme === 'light' ? theme : null;
-  } catch (_) {
-    return null;
+  function savedTheme() {
+    try {
+      const value = localStorage.getItem("ns3-theme");
+      return themeModes.includes(value) ? value : "auto";
+    } catch (_) {
+      return "auto";
+    }
   }
-}
 
-function setTheme(theme, persist = false) {
-  document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111812' : '#f4f3ed');
-  document.querySelector('#theme-favicon')?.setAttribute('href', theme === 'dark' ? 'assets/ns3-logo-dark.png' : 'assets/ns3-logo-light.png');
-  document.querySelectorAll('.brand-logo').forEach((logo) => {
-    const nextSource = theme === 'dark' ? logo.dataset.dark : logo.dataset.light;
-    if (nextSource && logo.getAttribute('src') !== nextSource) logo.setAttribute('src', nextSource);
-  });
-  if (themeToggle) {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    themeToggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
-    themeToggle.title = `Switch to ${nextTheme} theme`;
-    themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
-  }
-  if (persist) {
-    try { localStorage.setItem('ns3-theme', theme); } catch (_) {}
-  }
-}
-
-function setupTheme() {
-  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-  setTheme(readSavedTheme() || (systemTheme.matches ? 'dark' : 'light'));
-  themeToggle?.addEventListener('click', () => {
-    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
-  });
-  systemTheme.addEventListener?.('change', (event) => {
-    if (!readSavedTheme()) setTheme(event.matches ? 'dark' : 'light');
-  });
-}
-
-function addMotion() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const revealGroups = [
-    ['.hero-copy > *', 'reveal-up'],
-    ['.hero-art', 'reveal-scale'],
-    ['.section-heading', 'reveal-left'],
-    ['.features .feature', 'reveal-up'],
-    ['.download-inner > div:first-child', 'reveal-left'],
-    ['.download-card', 'reveal-right'],
-    ['.faq-intro', 'reveal-left'],
-    ['.faq-list details', 'reveal-up'],
-    ['.footer > *', 'reveal-up'],
-  ];
-
-  for (const [selector, direction] of revealGroups) {
-    document.querySelectorAll(selector).forEach((element, index) => {
-      element.classList.add('reveal', direction);
-      element.style.setProperty('--reveal-delay', `${Math.min(index * 95, 380)}ms`);
+  let mode = savedTheme();
+  function applyTheme() {
+    if (mode === "auto") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", mode);
+    if (themeIcon) themeIcon.textContent = themeIcons[mode];
+    const next = themeModes[(themeModes.indexOf(mode) + 1) % themeModes.length];
+    if (themeButton) {
+      themeButton.setAttribute("aria-label", "Switch to " + next + " theme");
+      themeButton.title = "Switch to " + next + " theme";
+    }
+    const dark = mode === "dark" || (mode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.querySelectorAll(".brand-logo").forEach(function (logo) {
+      const source = dark ? logo.dataset.dark : logo.dataset.light;
+      if (source) logo.src = source;
+    });
+    const favicon = document.getElementById("theme-favicon");
+    if (favicon) favicon.href = dark ? "assets/ns3-logo-dark.png" : "assets/ns3-logo-light.png";
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+      meta.content = dark ? "#11140f" : "#f8faf0";
     });
   }
 
-  document.body.classList.add('motion-ready');
-  const revealItems = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
+  applyTheme();
+  if (themeButton) themeButton.addEventListener("click", function () {
+    mode = themeModes[(themeModes.indexOf(mode) + 1) % themeModes.length];
+    try { localStorage.setItem("ns3-theme", mode); } catch (_) {}
+    applyTheme();
+  });
+
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  systemTheme.addEventListener?.("change", function () { if (mode === "auto") applyTheme(); });
+
+  const bar = document.getElementById("bar");
+  function updateBar() {
+    if (bar) bar.classList.toggle("scrolled", window.scrollY > 8);
+  }
+  window.addEventListener("scroll", updateBar, { passive: true });
+  updateBar();
+
+  const menuButton = document.getElementById("menuBtn");
+  const menu = document.getElementById("menuSheet");
+  if (menuButton && menu) {
+    menuButton.addEventListener("click", function () {
+      menu.hidden = !menu.hidden;
+      menuButton.setAttribute("aria-expanded", String(!menu.hidden));
+      menuButton.querySelector(".ms").textContent = menu.hidden ? "menu" : "close";
+    });
+    menu.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        menu.hidden = true;
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.querySelector(".ms").textContent = "menu";
+      });
+    });
+  }
+
+  const year = document.getElementById("year");
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  const releaseList = document.getElementById("getList");
+  const heroDownload = document.getElementById("heroDownload");
+  const releaseStatus = document.getElementById("releaseStatus");
+  const releaseTitle = document.getElementById("getTitle");
+  const releaseMeta = document.getElementById("getMeta");
+  const launchAtMs = Date.parse("2027-01-01T12:00:00+05:30");
+  const releaseTag = "v1.0.0";
+  const directApkName = "ns3-" + releaseTag + "-arm64.apk";
+  const directApkUrl = "https://github.com/ns3app/ns3/releases/download/" + releaseTag + "/" + directApkName;
+  const latestUrl = "https://api.github.com/repos/ns3app/ns3/releases/latest";
+
+  let countdownTimer = null;
+  let pollTimer = null;
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+  }
+  function formatSize(bytes) {
+    return bytes >= 1048576 ? (bytes / (1024 * 1024)).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+  }
+  function apkRank(name) {
+    const value = name.toLowerCase();
+    if (/arm64|aarch64/.test(value)) return 0;
+    if (/universal|all-arch/.test(value)) return 1;
+    if (/arm32|armeabi/.test(value)) return 2;
+    return 3;
+  }
+  function apkLabel(name) {
+    const value = name.toLowerCase();
+    if (/arm64|aarch64/.test(value)) return "arm64 APK";
+    if (/arm32|armeabi/.test(value)) return "arm32 APK";
+    if (/universal|all-arch/.test(value)) return "Universal APK";
+    return "Android APK";
+  }
+  function formatDate(value) {
+    if (!value) return "Latest release";
+    return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "long", day: "numeric" }).format(new Date(value));
+  }
+  function pad2(n) { return String(Math.max(0, n)).padStart(2, "0"); }
+  function splitRemaining(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const seconds = total % 60;
+    return { days: days, hours: hours, minutes: minutes, seconds: seconds };
+  }
+  function renderCountdown(ms) {
+    const p = splitRemaining(ms);
+    const inline = p.days > 0 ? p.days + "d " + pad2(p.hours) + ":" + pad2(p.minutes) + ":" + pad2(p.seconds) : pad2(p.hours) + ":" + pad2(p.minutes) + ":" + pad2(p.seconds);
+    if (heroDownload) {
+      heroDownload.href = "#download";
+      heroDownload.removeAttribute("download");
+      heroDownload.removeAttribute("target");
+      heroDownload.classList.add("is-waiting");
+      heroDownload.innerHTML = '<span class="ms">schedule</span>Live in ' + escapeHtml(inline);
+    }
+    if (releaseTitle) releaseTitle.textContent = "Launching " + releaseTag + " today";
+    if (releaseMeta) releaseMeta.textContent = "Goes live automatically at 12:00 PM IST · Direct signed APK download";
+    if (releaseStatus) releaseStatus.textContent = "Release unlocks at 12:00 PM IST (" + inline + " left).";
+    if (releaseList) {
+      const daysBox = p.days > 0 ? '<div class="cd-box"><span class="cd-num">' + pad2(p.days) + '</span><span class="cd-lbl">Days</span></div>' : "";
+      releaseList.innerHTML =
+        '<li class="countdown" role="timer" aria-live="off">' +
+          '<div class="cd-grid' + (p.days > 0 ? " has-days" : "") + '">' +
+            daysBox +
+            '<div class="cd-box"><span class="cd-num">' + pad2(p.hours) + '</span><span class="cd-lbl">Hours</span></div>' +
+            '<div class="cd-box"><span class="cd-num">' + pad2(p.minutes) + '</span><span class="cd-lbl">Minutes</span></div>' +
+            '<div class="cd-box"><span class="cd-num">' + pad2(p.seconds) + '</span><span class="cd-lbl">Seconds</span></div>' +
+          '</div>' +
+          '<p class="cd-note">Signed arm64 Android APK will unlock right here for direct download at 12:00 PM IST.</p>' +
+        '</li>';
+    }
+  }
+  function setDirectHero(url, filename, labelText) {
+    if (!heroDownload) return;
+    heroDownload.href = url;
+    heroDownload.setAttribute("download", filename);
+    heroDownload.removeAttribute("target");
+    heroDownload.classList.remove("is-waiting");
+    heroDownload.innerHTML = '<span class="ms">download</span>' + escapeHtml(labelText);
+  }
+  function triggerDirectDownload(url, filename) {
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename);
+    link.rel = "noopener";
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () { link.remove(); }, 0);
+  }
+  if (releaseList) {
+    releaseList.addEventListener("click", function (event) {
+      const anchor = event.target.closest("a[data-direct-apk]");
+      if (!anchor) return;
+      event.preventDefault();
+      triggerDirectDownload(anchor.href, anchor.getAttribute("download") || directApkName);
+    });
+  }
+  if (heroDownload) {
+    heroDownload.addEventListener("click", function (event) {
+      if (!heroDownload.hasAttribute("download")) return;
+      event.preventDefault();
+      triggerDirectDownload(heroDownload.href, heroDownload.getAttribute("download") || directApkName);
+    });
+  }
+
+  function renderPublishing() {
+    if (heroDownload) {
+      heroDownload.href = "#download";
+      heroDownload.removeAttribute("download");
+      heroDownload.removeAttribute("target");
+      heroDownload.classList.add("is-waiting");
+      heroDownload.innerHTML = '<span class="ms">schedule</span>Going live…';
+    }
+    if (releaseTitle) releaseTitle.textContent = "Going live with " + releaseTag;
+    if (releaseMeta) releaseMeta.textContent = "Publishing release automatically · Direct signed APK download unlocks momentarily";
+    if (releaseStatus) releaseStatus.textContent = "Publishing " + releaseTag + " — direct APK download unlocks automatically.";
+    if (releaseList) {
+      releaseList.innerHTML = '<li class="loading">Publishing ' + escapeHtml(releaseTag) + ' — checking automatically every 10 seconds…</li>';
+    }
+  }
+
+  async function loadHomeRelease() {
+    if (!releaseList) return;
+    const controller = new AbortController();
+    const timer = setTimeout(function () { controller.abort(); }, 6500);
+    let notPublishedYet = false;
+    try {
+      const response = await fetch(latestUrl, { headers: { Accept: "application/vnd.github+json" }, signal: controller.signal });
+      if (response.status === 404) {
+        notPublishedYet = true;
+        throw new Error("not published yet");
+      }
+      if (!response.ok) throw new Error("status " + response.status);
+      const release = await response.json();
+      const assets = (release.assets || []).filter(function (asset) { return /\.apk$/i.test(asset.name); });
+      assets.sort(function (a, b) { return apkRank(a.name) - apkRank(b.name) || a.name.localeCompare(b.name); });
+      if (!assets.length) {
+        notPublishedYet = true;
+        throw new Error("no apk asset");
+      }
+      if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+      const ver = String(release.tag_name || releaseTag).replace(/^v/i, "");
+      if (releaseTitle) releaseTitle.textContent = "Get ns3 " + ver;
+      if (releaseMeta) releaseMeta.textContent = "Released " + formatDate(release.published_at) + " · Direct signed APK download";
+      const rows = assets.map(function (asset) {
+        return '<li><a href="' + escapeHtml(asset.browser_download_url) + '" download="' + escapeHtml(asset.name) + '" data-direct-apk="1"><span class="ms">android</span><span><b>' + escapeHtml(apkLabel(asset.name)) + '</b><small>' + escapeHtml(formatSize(asset.size)) + " · " + escapeHtml(asset.name) + '</small></span><span class="ms go">download</span></a></li>';
+      }).join("");
+      releaseList.innerHTML = '<li class="os"><span class="os-name">Android</span><ul>' + rows + "</ul></li>";
+      setDirectHero(assets[0].browser_download_url, assets[0].name, "Download ns3 " + ver);
+      if (releaseStatus) releaseStatus.textContent = "Direct download ready · " + String(release.tag_name || releaseTag) + " (signed arm64 APK).";
+    } catch (_) {
+      if (notPublishedYet) {
+        // Avoid showing a dead link while the scheduled publish action flips the draft live.
+        renderPublishing();
+        if (!pollTimer) {
+          pollTimer = setTimeout(function () { pollTimer = null; loadHomeRelease(); }, 10000);
+        }
+      } else {
+        // Rate-limited or offline past launch time: offer deterministic direct APK link and retry softly.
+        if (releaseTitle) releaseTitle.textContent = "Get ns3 " + releaseTag.replace(/^v/i, "");
+        if (releaseMeta) releaseMeta.textContent = "Live now · Direct signed APK download";
+        releaseList.innerHTML = '<li class="os"><span class="os-name">Android</span><ul><li><a href="' + escapeHtml(directApkUrl) + '" download="' + escapeHtml(directApkName) + '" data-direct-apk="1"><span class="ms">android</span><span><b>arm64 APK</b><small>Direct download · ' + escapeHtml(directApkName) + '</small></span><span class="ms go">download</span></a></li></ul></li>';
+        setDirectHero(directApkUrl, directApkName, "Download ns3 " + releaseTag.replace(/^v/i, ""));
+        if (releaseStatus) releaseStatus.textContent = "Direct download ready · " + releaseTag + " (signed arm64 APK).";
+        if (!pollTimer) {
+          pollTimer = setTimeout(function () { pollTimer = null; loadHomeRelease(); }, 15000);
         }
       }
-    }, { threshold: 0.14, rootMargin: '0px 0px -35px 0px' });
-    revealItems.forEach((element) => observer.observe(element));
-  } else {
-    revealItems.forEach((element) => element.classList.add('is-visible'));
-  }
-
-  document.querySelectorAll('.download-button, .card-download').forEach((button) => {
-    button.addEventListener('pointerdown', (event) => {
-      const bounds = button.getBoundingClientRect();
-      const ripple = document.createElement('span');
-      ripple.className = 'tap-ripple';
-      ripple.style.left = `${event.clientX - bounds.left}px`;
-      ripple.style.top = `${event.clientY - bounds.top}px`;
-      button.append(ripple);
-      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
-    });
-  });
-
-  const heroArt = document.querySelector('.hero-art');
-  const phone = document.querySelector('.phone');
-  if (heroArt && phone && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    heroArt.addEventListener('pointermove', (event) => {
-      const bounds = heroArt.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-      phone.style.setProperty('--pointer-x', `${(x * 7).toFixed(1)}px`);
-      phone.style.setProperty('--pointer-y', `${(y * 6).toFixed(1)}px`);
-    });
-    heroArt.addEventListener('pointerleave', () => {
-      phone.style.setProperty('--pointer-x', '0px');
-      phone.style.setProperty('--pointer-y', '0px');
-    });
-  }
-}
-
-function setupSectionNav() {
-  const sections = ['features', 'faq', 'about']
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
-  const links = new Map([...document.querySelectorAll('.topbar nav a[href^="#"]')]
-    .map((link) => [link.hash.slice(1), link]));
-  if (!sections.length || !('IntersectionObserver' in window)) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    const visible = entries.filter((entry) => entry.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-    if (!visible) return;
-    links.forEach((link) => link.removeAttribute('aria-current'));
-    links.get(visible.target.id)?.setAttribute('aria-current', 'location');
-  }, { rootMargin: '-20% 0px -62% 0px', threshold: [0, .2, .5, .8] });
-  sections.forEach((section) => observer.observe(section));
-}
-
-function formatDate(value) {
-  if (!value) return 'Latest stable release';
-  return new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-    .format(new Date(value));
-}
-
-function connectButton(button, url, external = false) {
-  button.href = url;
-  if (external) {
-    button.target = '_blank';
-    button.rel = 'noreferrer';
-  }
-}
-
-async function loadRelease() {
-  try {
-    const response = await fetch(API_URL, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
-    const release = await response.json();
-    const apkAssets = (release.assets || []).filter((asset) => asset.name.toLowerCase().endsWith('.apk'));
-    const apk = apkAssets.find((asset) => /ns3/i.test(asset.name) && /arm64/i.test(asset.name))
-      || apkAssets.find((asset) => /ns3/i.test(asset.name))
-      || apkAssets[0];
-    const version = release.tag_name || 'Latest stable release';
-
-    document.querySelector('#version-label').textContent = version;
-    document.querySelector('#release-date').textContent = formatDate(release.published_at);
-    document.querySelector('#download-detail').textContent = apk
-      ? `${version} · ${(apk.size / (1024 * 1024)).toFixed(1)} MB`
-      : `${version} · APK not attached yet`;
-    document.querySelector('#card-download-label').textContent = apk ? 'Download APK' : 'View release';
-    connectButton(cardButton, apk ? apk.browser_download_url : release.html_url, true);
-    status.textContent = apk
-      ? `Latest release: ${version}. APK hosted on GitHub.`
-      : `Latest release ${version} does not include an APK yet.`;
-
-    if (apk) {
-      connectButton(primaryButton, apk.browser_download_url);
-      document.querySelector('#download-label').textContent = 'Download ns3 APK';
-    } else {
-      connectButton(primaryButton, release.html_url, true);
-      document.querySelector('#download-label').textContent = 'Open latest release';
+    } finally {
+      clearTimeout(timer);
     }
-  } catch (error) {
-    console.warn('Could not load the latest ns3 release:', error);
-    document.querySelector('#download-detail').textContent = 'Open GitHub Releases';
-    document.querySelector('#card-download-label').textContent = 'View releases';
-    document.querySelector('#release-date').textContent = 'See GitHub Releases';
-    document.querySelector('#version-label').textContent = 'Latest stable release';
-    document.querySelector('#download-label').textContent = 'Browse ns3 releases';
-    connectButton(primaryButton, RELEASES_URL, true);
-    connectButton(cardButton, RELEASES_URL, true);
-    status.textContent = 'GitHub release details are unavailable right now. Browse all releases to download ns3.';
   }
-}
 
-setupTheme();
-addMotion();
-setupSectionNav();
-loadRelease();
+  function startSchedule() {
+    if (!releaseList && !heroDownload) return;
+    const remaining = launchAtMs - Date.now();
+    if (remaining > 0) {
+      renderCountdown(remaining);
+      countdownTimer = setInterval(function () {
+        const left = launchAtMs - Date.now();
+        if (left <= 0) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          loadHomeRelease();
+          return;
+        }
+        renderCountdown(left);
+      }, 1000);
+    } else {
+      loadHomeRelease();
+    }
+  }
+
+  startSchedule();
+})();
